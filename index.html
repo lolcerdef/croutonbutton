@@ -1,4 +1,42 @@
 <!DOCTYPE html>
 <html>
-	
+	<head>
+		<title>crouton button</title>
+		<style>
+			.button {
+				position: fixed;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				z-index: 9999;
+				background-color: transparent;
+				border: 0px solid white;
+				cursor: pointer;
+			}
+			
+			.button .pressed {
+				display: none;
+			}
+			
+			.button:active .normal {
+				display: none;
+			}
+			.button:active .pressed {
+				display: inline;
+			}
+			
+		</style>
+	</head>
+	<body>
+		<button class="button" type="button" onclick="handlePress()">
+			<img class="normal" src = "normal.png">
+			<img class="pressed" src = "pressed.png">
+		</button>
+		
+		<script>
+			function handlePress() {
+				
+			}
+		</script>
+	</body>
 </html>
