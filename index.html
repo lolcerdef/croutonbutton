@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<title>crouton button</title>
+		<title>crouton0.net/</title>
 		<style>
 			.button {
 				position: fixed;
@@ -25,17 +25,165 @@
 				display: inline;
 			}
 			
+			img {
+				image-rendering: pixelated;
+				image-rendering: crisp-edges;
+			}
 		</style>
 	</head>
 	<body>
+		<div id="croutons">
+			
+		</div>
 		<button class="button" type="button" onclick="handlePress()">
 			<img class="normal" src = "normal.png">
 			<img class="pressed" src = "pressed.png">
 		</button>
 		
 		<script>
-			function handlePress() {
+			let particles = [];
+			let physicsRunning = false;
+			
+			function dropCroutons(power = 1) {
+				const imgs = Array.from(document.querySelectorAll('#croutons img'));
 				
+				const rects = imgs.map(img => img.getBoundingClientRect());
+				
+				imgs.forEach((img, i) => {
+					const r = rects[i];
+					img.style.position = 'fixed';
+					img.style.left = '0px';
+					img.style.top = '0px';
+					img.style.width = r.width + 'px';
+					img.style.height = r.height + 'px';
+					img.style.transform = `translate(${r.left}px, ${r.top}px)`;
+					
+					particles = particles.filter(p=> p.img !== img);
+					particles.push({
+						img,
+						x: r.left,
+						y: r.top,
+						w: r.width,
+						h: r.height,
+						vx: (Math.random() -0.5) * 8 * power,
+						vy: -Math.random() * 10 * power
+					})
+				});
+				
+				if (!physicsRunning) {
+					physicsRunning = true;
+					requestAnimationFrame(stepPhysics);
+				}
+			}
+			
+			function scatterCrouts() {
+				const imgs = Array.from(document.querySelectorAll('#croutons img'));
+				imgs.forEach((img, i) => {
+					const w = img.offsetWidth;
+					const h = img.offsetHeight;
+					
+					const x = Math.random() * Math.max(0, window.innerWidth - w);
+					const y = Math.random() * Math.max(0, window.innerWidth - h);
+					img.style.position = 'fixed';
+					img.style.left = '0px';
+					img.style.top = '0px';
+					img.style.width = w + 'px';
+					img.style.height = h + 'px';
+					img.style.transform = `translate(${x}px, ${y}px)`;
+					
+					particles = particles.filter(p => p.img !== img);
+					if (physicsRunning) {
+						particles.push({ img, x, y, w, h, vx: 0, vy: 0 });
+					}
+				});
+			}
+			
+			function stepPhysics() {
+				const grav = 0.6;
+				const bounce = 0.5;
+				const fric = 0.92
+				const floor = window.innerHeight;
+				const wall = window.innerWidth;
+				
+				particles = particles.filter(p => p.img.isConnected);
+				
+				let anyMoving = false;
+				for (const p of particles) {
+					p.vy += grav;
+					p.x += p.vx;
+					p.y += p.vy;
+					
+					if (p.y + p.h > floor) {
+						p.y = floor - p.h;
+						p.vy *= -bounce;
+						p.vx *= fric;
+						if (Math.abs(p.vy) < 2) p.vy = 0;
+					}
+					if (p.x < 0) {p.x=0;p.vx*=-bounce;}
+					if (p.x +p.w > wall) {p.x=wall-p.w;p.vx*=-bounce;}
+					
+					p.img.style.transform = `translate(${p.x}px,${p.y}px)`;
+					
+					const onFloor = p.y + p.h >= floor - 0.5;
+					if (!onFloor || p.vy !== 0 || Math.abs(p.vx) > 0.1) anyMoving = true;
+				}
+				
+				if (anyMoving) {
+					requestAnimationFrame(stepPhysics)
+				} else {
+					physicsRunning = false;
+				}
+			}
+			
+			function newCrouton() {
+				const size = Math.floor(Math.random() * 10) + 1
+				const croutonCount = document.querySelectorAll('#croutons img').length;
+				const newImg = document.createElement('img');
+				newImg.src = 'https://crouton.net/crouton.png';
+				newImg.style.width = `${size*33}px`;
+				newImg.style.height = `${size*31}px`;
+				const container = document.getElementById('croutons');
+				container.appendChild(newImg)
+				document.title = `crouton${croutonCount + 1}.net/`
+			}
+			
+			function removeCrouton() {
+				const container = document.getElementById('croutons');
+				const lastCrout = container.querySelector('img:last-child');
+				
+				if (lastCrout) {
+					lastCrout.remove();
+					const croutonCount = document.querySelectorAll('#croutons img').length;
+					document.title = `crouton${croutonCount}.net/`
+				}
+			}
+			
+			function handlePress() {
+				const croutonCount = document.querySelectorAll('#croutons img').length;
+				const rand = Math.random()
+				let forceMakeCrouton = false;
+				if (croutonCount == 0) {
+					forceMakeCrouton = true;
+				}
+				if (forceMakeCrouton) {
+					newCrouton()
+				} else if (rand < 0.05) {
+					for (i = 0; i < croutonCount/2; i++) {
+						removeCrouton()
+					}
+				} else if (rand < 0.1) {
+					for (i = 0; i < croutonCount; i++) {
+						newCrouton()
+					}
+				} else if (rand < 0.3) {
+					dropCroutons();
+				} else if (rand < 0.4) {
+					dropCroutons(3);
+				} else if (rand < 0.5) {
+					scatterCrouts();
+				} else {
+					newCrouton()
+				}
 			}
 		</script>
 	</body>
